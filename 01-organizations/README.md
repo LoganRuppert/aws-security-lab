@@ -43,3 +43,41 @@ After attaching my RegionLock SCP (us-east-1 only), EC2 was denied in **every** 
 **us-east-2 (denied by RegionLock):**
 
 ![RegionLock denying EC2 in us-east-2](../docs/screenshots/01-organizations/regionlock-ohio-denied.png)
+
+## Identity and access (Lab 1b)
+
+### How access works in this account
+
+This organization was created with AWS's new sign-up experience (activated to advanced features). IAM Identity Center is managed from a delegated administrator account, uses **AWS Builder ID** as the identity source, and grants access through per-account groups rather than classic permission sets.
+
+### Findings and fixes
+
+| # | Finding | Fix |
+| --- | --- | --- |
+| 1 | The Builder ID used for daily admin access to all lab accounts had **no MFA** (root had MFA; the everyday login did not). | Registered a **WebAuthn passkey**, a phishing-resistant MFA method. Verified by signing out and back in. |
+| 2 | Identity Center MFA was **context-aware** (prompt only when sign-in context changes). | Changed to **always-on** MFA, best practice for administrative access. Existing settings already required MFA registration and allowed only strong methods. |
+| 3 | `aws configure sso` returned "No AWS accounts are available," because the access portal only lists permission-set assignments and this account uses group-based project access. | Diagnosed via the access portal (0 accounts listed), then used **`aws login`**, which issues short-lived, auto-rotating credentials from the console session. **No long-term access keys are stored on the workstation.** |
+
+### CLI validation (account IDs masked)
+
+```text
+$ aws sts get-caller-identity --profile workload-admin
+{
+    "Account": "XXXXXXXXXXXX",
+    "Arn": "arn:aws:sts::XXXXXXXXXXXX:assumed-role/AccountFullAccessRole/..."
+}
+
+$ aws ec2 describe-instances --region us-east-1 --profile workload-admin
+{
+    "Reservations": []
+}
+
+$ aws ec2 describe-instances --region us-east-2 --profile workload-admin
+An error occurred (UnauthorizedOperation) ... is not authorized to perform:
+ec2:DescribeInstances with an explicit deny in a service control policy:
+arn:aws:organizations::XXXXXXXXXXXX:policy/o-XXXXXXXXXX/service_control_policy/p-XXXXXXXX
+```
+
+The denial names the exact SCP, which matches the RegionLock policy ID in AWS Organizations.
+
+After Lab 1b, organization administration (including SCP changes) is done through the Builder ID role with MFA; the management account root user is reserved for emergency access only.
