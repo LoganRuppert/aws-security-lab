@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyOutsideUsEast1",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*", "organizations:*", "sts:*", "sso:*", "identitystore:*",
+        "account:*", "budgets:*", "ce:*", "cur:*", "health:*", "support:*",
+        "cloudfront:*", "route53:*", "waf:*", "wafv2:*", "trustedadvisor:*",
+        "access-analyzer:*", "securityhub:*", "guardduty:*",
+        "s3:GetAccountPublicAccessBlock", "s3:ListAllMyBuckets"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "aws:RequestedRegion": ["us-east-1"] }
+      }
+    }
+  ]
+}
