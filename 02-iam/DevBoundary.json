@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowAppServices",
+      "Effect": "Allow",
+      "Action": ["s3:*", "lambda:*", "logs:*", "dynamodb:*", "cloudwatch:*"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyBoundaryRemoval",
+      "Effect": "Deny",
+      "Action": ["iam:DeleteRolePermissionsBoundary", "iam:DeleteUserPermissionsBoundary"],
+      "Resource": "*"
+    }
+  ]
+}
